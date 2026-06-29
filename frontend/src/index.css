@@ -1,0 +1,204 @@
+﻿body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+a,
+a:hover,
+a:focus,
+a:active {
+  text-decoration: none;
+}
+
+.nav-link{
+  margin-left : 40px;
+}
+
+.footer-social-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.footer-social-link i {
+  font-size: 1.05rem;
+}
+
+.footer-social-link:hover {
+  color: #0d6efd;
+  background-color: rgba(13, 110, 253, 0.08);
+  text-decoration: none;
+}
+
+.products-hero {
+  padding: 4rem 0;
+  background: #fff;
+}
+
+.products-hero-content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.products-hero-content h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.products-hero-content h3 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+  color: #4b5563;
+  line-height: 1.4;
+}
+
+.products-hero-content p {
+  margin: 0 auto 1.75rem;
+  max-width: 600px;
+  color: #555;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.products-hero-content p a {
+  color: #0d6efd;
+}
+
+.products-hero-divider {
+  width: 100px;
+  height: 1px;
+  margin: 0 auto;
+  border: none;
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.pricing-hero-image {
+  max-width: 260px;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.universe-image {
+  width: 100%;
+  max-width: 220px;
+  height: 180px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .universe-image {
+    max-width: 160px;
+    height: 130px;
+  }
+}
+
+.products-hero-feature {
+  padding: 1.5rem;
+  background: #fff;
+}
+
+.products-hero-icon {
+  font-size: 2.5rem;
+  color: #0d6efd;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.products-hero-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.products-hero-list li {
+  padding: 0.5rem 0;
+  color: #555;
+  line-height: 1.5;
+}
+
+.support-hero-feature {
+  padding: 1.5rem;
+  background: #fff;
+}
+
+.support-hero-icon {
+  font-size: 2.5rem;
+  color: #0d6efd;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.support-hero-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.support-hero-list li {
+  padding: 0.5rem 0;
+  color: #555;
+  line-height: 1.5;
+}
+
+
+
+
+
+
+.support-icon-console {
+  color: #ff6b35;
+  margin-right: 0.5rem;
+}
+
+
+#support-hero{
+  background: rgb(56, 126, 209);
+  color : white ;
+}
+
+#supportWrapper{
+  display: flex;
+  justify-content: space-between;
+  margin: 0 150px;
+}
+
+/* Ensure FontAwesome icons render fully opaque */
+.fa, .fas, .far, .fab {
+  opacity: 1 !important;
+}
+
+.navbar .fa {
+  opacity: 1 !important;
+}
+
+.footer-social-link i {
+  opacity: 1 !important;
+}
+
+
