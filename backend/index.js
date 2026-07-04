@@ -7,13 +7,19 @@ const path = require('path');
 const { HoldingsModel } = require('./model/HoldingsModel');
 const { PositionsModel } = require('./model/PositionsModel');
 const { OrdersModel } = require('./model/OrdersModel');
+const { UserModel } = require('./schemas/UserSchema');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 const port = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/zerodha';
 const app = express();
 const dashboardBuildPath = path.join(__dirname, '..', 'dashboard', 'build');
-const indexHtmlPath = path.join(dashboardBuildPath, 'index.html');
-const hasBuiltFrontend = () => fs.existsSync(indexHtmlPath);
+const frontendBuildPath = path.join(__dirname, '..', 'frontend', 'build');
+const dashboardIndexPath = path.join(dashboardBuildPath, 'index.html');
+const frontendIndexPath = path.join(frontendBuildPath, 'index.html');
+const hasBuiltDashboard = () => fs.existsSync(dashboardIndexPath);
+const hasBuiltFrontend = () => fs.existsSync(frontendIndexPath);
 
 const fallbackHoldings = [
     { name: 'BHARTIARTL', qty: 2, avg: 538.05, price: 541.15, net: '+0.58%', day: '+2.99%' },
@@ -26,11 +32,73 @@ let isDbConnected = false;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-if (hasBuiltFrontend()) {
-    app.use(express.static(dashboardBuildPath));
-}
 
-app.get('/health', (req, res) => {
+app.post('/api/auth/signup', async (req, res) => {
+    try {
+        const { email, username, password } = req.body || {};
+
+        if (!email || !username || !password) {
+            return res.status(400).json({ success: false, message: 'All fields are required.' });
+        }
+
+        const existingUser = await UserModel.findOne({ $or: [{ email }, { username }] });
+        if (existingUser) {
+            return res.status(409).json({ success: false, message: 'User already exists. Please login instead.' });
+        }
+
+        const newUser = new UserModel({ email, username, password });
+        await newUser.save();
+
+        return res.json({ success: true, message: 'Signup successful' });
+    } catch (err) {
+        console.error('Signup error:', err);
+        return res.status(500).json({ success: false, message: 'Signup failed.' });
+    }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { username, password } = req.body || {};
+
+        if (!username || !password) {
+            return res.status(400).json({ success: false, message: 'Username and password are required.' });
+        }
+
+        const user = await UserModel.findOne({ username });
+        if (!user) {
+            return res.status(401).json({ success: false, message: 'Wrong username or password. Try again.' });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: 'Wrong username or password. Try again.' });
+        }
+
+        const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET || 'zerodha_super_secret_key_2024', { expiresIn: '7d' });
+        return res.json({ success: true, token, username: user.username });
+    } catch (err) {
+        console.error('Login error:', err);
+        return res.status(500).json({ success: false, message: 'Login failed.' });
+    }
+});
+
+app.get('/api/auth/verify', (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+
+    if (!token) {
+        return res.status(401).json({ success: false });
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'zerodha_super_secret_key_2024');
+        return res.json({ success: true, username: decoded.username });
+    } catch (err) {
+        return res.status(401).json({ success: false });
+    }
+});
+
+app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', database: isDbConnected ? 'connected' : 'fallback' });
 });
 
@@ -124,7 +192,7 @@ app.get('/health', (req, res) => {
 //     }
 // });
 
-app.get('/allHoldings', async(req, res) =>{
+app.get('/api/allHoldings', async(req, res) =>{
     if (!isDbConnected) {
         return res.json(fallbackHoldings);
     }
@@ -133,7 +201,7 @@ app.get('/allHoldings', async(req, res) =>{
     res.json(allHoldings);
 });
 
-app.get('/allPositions', async(req, res) =>{
+app.get('/api/allPositions', async(req, res) =>{
     if (!isDbConnected) {
         return res.json(fallbackPositions);
     }
@@ -142,7 +210,7 @@ app.get('/allPositions', async(req, res) =>{
     res.json(allPositions);
 });
 
-app.get('/allOrders', async(req, res) =>{
+app.get('/api/allOrders', async(req, res) =>{
     if (!isDbConnected) {
         return res.json(fallbackOrders);
     }
@@ -151,7 +219,7 @@ app.get('/allOrders', async(req, res) =>{
     res.json(allOrders);
 });
 
-app.post('/newOrder', async(req, res)=>{
+app.post('/api/newOrder', async(req, res)=>{
     try {
         const payload = req.body || {};
         const qty = Number(payload.qty ?? 0);
@@ -250,12 +318,36 @@ app.post('/newOrder', async(req, res)=>{
 
 
 
-app.get('*', (req, res) => {
-    if (hasBuiltFrontend()) {
-        return res.sendFile(indexHtmlPath);
+if (hasBuiltDashboard()) {
+    app.use('/dashboard', express.static(dashboardBuildPath));
+}
+
+if (hasBuiltFrontend()) {
+    app.use('/', express.static(frontendBuildPath));
+}
+
+app.get('/dashboard', (req, res) => {
+    if (hasBuiltDashboard()) {
+        return res.sendFile(dashboardIndexPath);
     }
 
-    return res.type('html').send(`<!doctype html><html><body><h2>Frontend build not found.</h2><p>Please run the dashboard build first.</p></body></html>`);
+    return res.type('html').send(`<!doctype html><html><body><h2>Dashboard build not found.</h2><p>Please build the dashboard app before deploying.</p></body></html>`);
+});
+
+app.get('/dashboard/*', (req, res) => {
+    if (hasBuiltDashboard()) {
+        return res.sendFile(dashboardIndexPath);
+    }
+
+    return res.type('html').send(`<!doctype html><html><body><h2>Dashboard build not found.</h2><p>Please build the dashboard app before deploying.</p></body></html>`);
+});
+
+app.get('*', (req, res) => {
+    if (hasBuiltFrontend()) {
+        return res.sendFile(frontendIndexPath);
+    }
+
+    return res.type('html').send(`<!doctype html><html><body><h2>Frontend build not found.</h2><p>Please build the frontend app before deploying.</p></body></html>`);
 });
 
 mongoose.connect(uri, {
