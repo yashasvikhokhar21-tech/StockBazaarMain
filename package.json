@@ -1,0 +1,9 @@
+{
+  "name": "zerodha-root",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "cd frontend && npm install && npm run build && cd ../dashboard && npm install && npm run build",
+    "start": "cd backend && npm install && node index.js",
+    "install-all": "cd frontend && npm install && cd ../dashboard && npm install && cd ../backend && npm install"
+  }
+}

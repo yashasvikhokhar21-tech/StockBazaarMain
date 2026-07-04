@@ -2,14 +2,14 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
     axios
-      .get(`${API_BASE_URL}/allOrders`)
+      .get(`${API_BASE_URL}/api/allOrders`)
       .then((res) => {
         setOrders(Array.isArray(res.data) ? res.data : []);
       })

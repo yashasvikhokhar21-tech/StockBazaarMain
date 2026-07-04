@@ -10,7 +10,7 @@ function OpenAccount() {
                 <p className='mb-4'>
                     Get started with your investment journey today.
                 </p>
-                <button className='btn btn-primary p-2 fs-5 mb-4' style={{ width:'20%', margin:'0 auto' }}>Signup Now</button>
+                <a className='btn btn-primary p-2 fs-5 mb-4' href='#/signup' style={{ width:'20%', margin:'0 auto' }}>Signup Now</a>
                 
             </div>
         </div>

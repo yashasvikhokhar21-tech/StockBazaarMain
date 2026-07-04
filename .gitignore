@@ -3,6 +3,9 @@ backend/node_modules/
 dashboard/node_modules/
 
 dashboard/build/
+frontend/node_modules/
+frontend/build/
+frontend/.env
 
 .env
 .env.*

@@ -3,14 +3,14 @@ import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
 import { holdings as fallbackHoldings } from "../data/data";
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState(fallbackHoldings);
 
   useEffect(() => {
     axios
-      .get(`${API_BASE_URL}/allHoldings`)
+      .get(`${API_BASE_URL}/api/allHoldings`)
       .then((res) => {
         const holdingsData = Array.isArray(res.data) ? res.data : fallbackHoldings;
         setAllHoldings(holdingsData);

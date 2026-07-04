@@ -21,10 +21,10 @@ function Hero() {
                   placeholder="Eg. how do i activate F&O, why is my ordergetting rejected.."
                 />
 
-                <a href='#!'>Track account opening</a>&nbsp;&nbsp;&nbsp;
-                <a href='#!'>Track segmentactivation</a>&nbsp;&nbsp;&nbsp;
-                <a href='#!'>Intraday margins</a>&nbsp;&nbsp;&nbsp;
-                <a href='#!'>Kite user manual</a>
+                <a href='#!' style={{color: 'white'}}>Track account opening</a>&nbsp;&nbsp;&nbsp;
+                <a href='#!' style={{color: 'white'}}>Track segmentactivation</a>&nbsp;&nbsp;&nbsp;
+                <a href='#!' style={{color: 'white'}}>Intraday margins</a>&nbsp;&nbsp;&nbsp;
+                <a href='#!' style={{color: 'white'}}>Kite user manual</a>
             </div>
 
             <div className='col-2'></div>

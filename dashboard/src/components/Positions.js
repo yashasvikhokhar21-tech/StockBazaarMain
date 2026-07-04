@@ -3,13 +3,13 @@ import axios from "axios";
 
 import { positions } from "../data/data";
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
 
   useEffect(() => {
-    axios.get(`${API_BASE_URL}/allPositions`).then((res) => {
+    axios.get(`${API_BASE_URL}/api/allPositions`).then((res) => {
       // console.log(res.data);
       setAllPositions(res.data);
     });
